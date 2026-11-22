@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>// dawruh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,9 +105,9 @@ nav a svg{width:16px;height:16px;fill:currentColor}
 nav a::after{content:attr(data-n);position:absolute;top:3px;right:16px;font-size:8px;letter-spacing:.1em;color:var(--dim);font-weight:300}
 nav a{box-shadow:inset 2px 0 0 var(--b)}
 nav a svg{color:var(--b)}
-nav a:hover{background:var(--b);color:#000;border-color:var(--b);box-shadow:0 0 24px -4px var(--b);animation:jit .25s steps(2) 1}
-nav a:hover svg{color:#000}
-nav a:hover::after{color:#000}
+@media (hover:hover){nav a:hover{background:var(--b);color:#000;border-color:var(--b);box-shadow:0 0 24px -4px var(--b);animation:jit .25s steps(2) 1}}
+@media (hover:hover){nav a:hover svg{color:#000}}
+@media (hover:hover){nav a:hover::after{color:#000}}
 nav a:active{filter:brightness(1.3)}
 @keyframes jit{0%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}100%{transform:none}}
 
@@ -131,13 +131,16 @@ nav a:active{filter:brightness(1.3)}
 #bar::before{content:'';position:absolute;left:0;right:0;top:7px;height:2px;background:rgba(255,255,255,.15);transition:top .12s,height .12s}
 #bar i{position:absolute;left:0;top:7px;height:2px;width:0;background:linear-gradient(90deg,var(--c3),var(--c2),var(--c1));
   box-shadow:0 0 10px var(--c2);transition:top .12s,height .12s}
-#bar:hover::before,#bar:hover i,#bar.drag::before,#bar.drag i{top:6px;height:4px}
+#bar.drag::before,#bar.drag i{top:6px;height:4px}
+@media (hover:hover){#bar:hover::before,#bar:hover i{top:6px;height:4px}}
 #knob{position:absolute;top:4px;width:8px;height:8px;margin-left:-4px;background:#fff;transform:rotate(45deg);
   opacity:0;transition:opacity .12s;box-shadow:0 0 8px var(--c1)}
-#bar:hover #knob,#bar.drag #knob{opacity:1}
+#bar.drag #knob{opacity:1}
+@media (hover:hover){#bar:hover #knob{opacity:1}}
 #tip{position:absolute;bottom:18px;transform:translateX(-50%);padding:3px 7px;font-size:10px;color:var(--fg);
   background:#000;border:1px solid var(--c2);white-space:nowrap;display:none;pointer-events:none}
-#bar:hover #tip,#bar.drag #tip{display:block}
+#bar.drag #tip{display:block}
+@media (hover:hover){#bar:hover #tip{display:block}}
 #time{flex:none;font-variant-numeric:tabular-nums}
 #vol{flex:none;width:80px;accent-color:var(--c1);cursor:pointer}
 .eq{display:flex;gap:2px;align-items:flex-end;height:14px;flex:none}
@@ -195,10 +198,10 @@ nav a:active{filter:brightness(1.3)}
 
 /* ---- кнопки без ссылки: ACCESS DENIED ---- */
 nav a.locked{cursor:not-allowed}
-nav a.locked:hover,nav a.locked.denied{background:rgba(255,25,55,.16);color:#ff4d63;border-color:#ff1937;
+nav a.locked.denied{background:rgba(255,25,55,.16);color:#ff4d63;border-color:#ff1937;
   box-shadow:0 0 26px -6px #ff1937,inset 2px 0 0 #ff1937;animation:none}
-nav a.locked:hover svg,nav a.locked.denied svg{color:#ff1937}
-nav a.locked:hover::after,nav a.locked.denied::after{color:#ff1937;content:'403'}
+nav a.locked.denied svg{color:#ff1937}
+nav a.locked.denied::after{color:#ff1937;content:'403'}
 nav a.locked .lbl{position:relative;white-space:nowrap}
 nav a.locked::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;
   background:repeating-linear-gradient(-45deg,rgba(255,25,55,.2) 0 5px,transparent 5px 11px);background-size:15.5px 15.5px}
@@ -211,39 +214,60 @@ nav a.locked.denied .lbl::after{content:'';position:absolute;left:-2px;right:-2p
 @keyframes cut{0%,60%{opacity:0}61%{opacity:.9;transform:translateY(-3px)}75%{opacity:0}80%{opacity:.7;transform:translateY(4px)}90%,100%{opacity:0}}
 @media (max-width:700px){ nav a.locked.denied{letter-spacing:.06em;font-size:10px} nav a.locked.denied svg{display:none} }
 
-/* ===== мобильная версия ===== */
-@media (max-width:700px){
+/* ===== мобильная версия: ник сверху, кнопки + плеер внизу у большого пальца ===== */
+@media (max-width:700px), (max-height:500px) and (pointer:coarse){
   html,body{height:100dvh;cursor:auto}
-  main{padding:0 6vw 150px;justify-content:center}
-  .corner{top:calc(14px + env(safe-area-inset-top));font-size:9px;letter-spacing:.2em}
+  main{justify-content:flex-start;padding:calc(76px + env(safe-area-inset-top)) 6vw calc(132px + env(safe-area-inset-bottom))}
+  .corner{top:calc(16px + env(safe-area-inset-top));font-size:9px;letter-spacing:.2em}
   .corner.l{left:6vw}.corner.r{right:6vw}
-  .tag{font-size:10px;letter-spacing:.25em;margin-bottom:26px}
-  h1{font-size:clamp(40px,16.5vw,96px)}
+  .tag{font-size:10px;letter-spacing:.25em;margin-bottom:28px}
+  h1{font-size:clamp(40px,14.5vw,96px)}
   .ghost{font-size:32vw}
   .aka{left:auto;right:0;top:-20px;margin:0;writing-mode:horizontal-tb;font-size:9px;letter-spacing:.35em}
-  .sub{font-size:12px;margin-top:28px}
-  nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px;width:100%}
-  nav a{justify-content:center;padding:14px 8px;font-size:11px;letter-spacing:.18em;--c:10px}
+  .sub{font-size:12px;margin-top:26px;line-height:1.8}
+  /* кнопки прижаты к низу, над плеером */
+  nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;width:100%}
+  nav a{justify-content:center;padding:13px 8px;font-size:11px;letter-spacing:.18em;--c:10px}
   nav a::after{right:10px}
-  #player{left:5vw;right:5vw;bottom:calc(16px + env(safe-area-inset-bottom));flex-wrap:wrap;gap:12px 10px}
-  .meta{order:-1;flex:1 1 100%}
-  #vol,#time,.eq{display:none}
-  #bMus{margin-left:auto}
-  .pb{width:38px;height:38px}
-  .pb.txt{padding:0 10px}
-  #pp{width:44px;height:44px}
-  #bar{height:24px}
-  #bar::before,#bar i{top:11px}
-  #bar:hover::before,#bar:hover i,#bar.drag::before,#bar.drag i{top:10px;height:4px}
-  #knob{top:8px;opacity:1}
-  #tip{bottom:26px}
+  /* компактный плеер в две строки */
+  #player{left:6vw;right:6vw;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;gap:6px 8px;align-items:center;
+    grid-template-columns:44px minmax(0,1fr) 36px 36px 36px;
+    grid-template-areas:"pp title next mus vid" "bar bar bar time time";
+    padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+  .meta{display:contents}
+  #pp{grid-area:pp;width:44px;height:44px}
+  #title{grid-area:title;margin:0;font-size:11px;letter-spacing:.12em}
+  #next{grid-area:next}
+  #bMus{grid-area:mus}
+  #bVid{grid-area:vid}
+  #bar{grid-area:bar;height:26px}
+  #time{grid-area:time;display:block;font-size:10px;letter-spacing:.05em;justify-self:end;white-space:nowrap}
+  #prev,#vol,.eq{display:none}
+  .pb{width:36px;height:36px}
+  .pb.txt{width:36px;padding:0;font-size:0;letter-spacing:0}
+  #bMus::before{content:'♪';font-size:14px}
+  #bVid::before{content:'▣';font-size:13px}
+  #bar::before,#bar i{top:12px}
+  #bar.drag::before,#bar.drag i{top:11px;height:4px}
+  #knob{top:9px;opacity:1}
+  #tip{bottom:28px}
   #menu{left:0;right:0;bottom:calc(100% + 10px);min-width:0;max-width:none;max-height:45dvh}
-  #menu button{padding:12px 16px}
+  #menu button{padding:13px 16px}
 }
-@media (max-width:700px) and (max-height:620px){
+@media (max-height:500px) and (pointer:coarse) and (orientation:landscape){
+  main{padding:calc(40px + env(safe-area-inset-top)) calc(6vw + env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) calc(6vw + env(safe-area-inset-left))}
+  .corner.l{left:calc(6vw + env(safe-area-inset-left))}.corner.r{right:calc(6vw + env(safe-area-inset-right))}
+  .tag,.sub{display:none}
+  h1{font-size:clamp(32px,12vh,60px)}
+  nav{grid-template-columns:repeat(4,1fr)}
+  nav a{padding:10px 6px}
+  #player{left:calc(6vw + env(safe-area-inset-left));right:calc(6vw + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));padding-top:8px}
+}
+@media (max-width:700px) and (max-height:640px){
+  main{padding-top:calc(56px + env(safe-area-inset-top))}
   .tag{display:none}
-  nav{margin-top:20px}
-  .sub{margin-top:20px}
+  .sub{margin-top:18px}
+  nav a{padding:11px 8px}
 }
 </style>
 </head>
@@ -357,8 +381,9 @@ const nm  = p => p.split('/').pop().replace(/\.[^.]+$/, '');
 const item = m => typeof m === 'string' ? { name: nm(m), src: enc(m), path: m }
                                         : { name: m.title || nm(m.src), src: enc(m.src), path: m.src };
 const on = m => typeof m === 'string' || m.enabled !== false;
-const tracks = (C.music  || PL.music ).filter(on).map(item);
-const videos = (C.videos || PL.videos).filter(on).map(item);
+const valid = m => on(m) && (typeof m === 'string' || !!m?.src);
+const tracks = (C.music  || PL.music ).filter(valid).map(item);
+const videos = (C.videos || PL.videos).filter(valid).map(item);
 const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store = {
   get(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
@@ -385,13 +410,26 @@ function loadVideo(i){
 }
 
 /* ---------- плеер ---------- */
-aud.volume = $('#vol').value / 100;     // громкость при входе (из настроек)
+// громкость при входе (из настроек). На телефонах громкость — кнопками телефона (iOS всё равно игнорирует volume)
+const TOUCH = matchMedia('(pointer:coarse)').matches;
+aud.volume = TOUCH ? 1 : $('#vol').value / 100;
+if (TOUCH) $('#vol').style.display = 'none';
 aud.onplay  = () => { $('#ppi').setAttribute('d', PAUSE); $('#player').classList.remove('paused'); };
 aud.onpause = () => { $('#ppi').setAttribute('d', PLAY);  $('#player').classList.add('paused'); };
 aud.onended = () => loadTrack(ti + 1, true);
+
+/* свернул вкладку / заблокировал телефон — музыка на паузу; вернулся — играет дальше */
+let resumeOnShow = false;
+function onHide(){ if (!aud.paused){ resumeOnShow = true; aud.pause(); } vid.pause(); }
+function onShow(){ vid.play().catch(()=>{}); if (resumeOnShow){ resumeOnShow = false; aud.play().catch(()=>{}); } }
+document.addEventListener('visibilitychange', () => document.hidden ? onHide() : onShow());
+// если на экране блокировки сам нажал play/pause — уважаем этот выбор при возврате
+aud.addEventListener('play',  () => { if (document.hidden) resumeOnShow = false; });
+addEventListener('pagehide', onHide);
+addEventListener('pageshow', e => { if (e.persisted) onShow(); });
 aud.onerror = () => { if (aud.src) $('#title').textContent = 'не открывается: ' + (tracks[ti]?.name || '?'); };
 
-$('#pp').onclick   = () => aud.paused ? aud.play() : aud.pause();
+$('#pp').onclick   = () => aud.paused ? aud.play().catch(()=>{}) : aud.pause();
 $('#next').onclick = () => loadTrack(ti + 1, true);
 $('#prev').onclick = () => aud.currentTime > 3 ? (aud.currentTime = 0) : loadTrack(ti - 1, true);
 $('#vol').oninput  = e => aud.volume = e.target.value / 100;
@@ -401,8 +439,10 @@ const fmt = (s, fine) => {
   const m = Math.floor(s / 60), sec = s - m * 60;
   return m + ':' + (fine ? sec.toFixed(1).padStart(4, '0') : String(Math.floor(sec)).padStart(2, '0'));
 };
+const D = () => isFinite(aud.duration) ? aud.duration : 0;   // защита от Infinity/NaN
+let dragP = null;
 function paint(){
-  const c = aud.currentTime, t = aud.duration, p = t ? c / t * 100 : 0;
+  const t = D(), c = dragP != null ? dragP * t : aud.currentTime, p = t ? c / t * 100 : 0;
   $('#bar i').style.width = p + '%';
   $('#knob').style.left = p + '%';
   $('#time').textContent = fmt(c) + ' / ' + fmt(t);
@@ -413,16 +453,14 @@ setInterval(paint, 100);
 const bar = $('#bar'), tip = $('#tip');
 let drag = false;
 const frac = e => { const r = bar.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
-const seek = p => { if (aud.duration){ aud.currentTime = p * aud.duration; paint(); } };
-const nudge = d => { if (aud.duration){ aud.currentTime = Math.min(aud.duration, Math.max(0, aud.currentTime + d)); paint(); } };
-bar.onpointerdown = e => { drag = true; bar.classList.add('drag'); bar.setPointerCapture(e.pointerId); seek(frac(e)); };
-bar.onpointermove = e => {
-  const p = frac(e);
-  tip.style.left = p * 100 + '%';
-  tip.textContent = fmt(p * (aud.duration || 0), true);
-  if (drag) seek(p);
-};
-bar.onpointerup = bar.onpointercancel = () => { drag = false; bar.classList.remove('drag'); };
+const seek = p => { const t = D(); if (t){ aud.currentTime = p * t; paint(); } };
+const nudge = d => { const t = D(); if (t){ aud.currentTime = Math.min(t, Math.max(0, aud.currentTime + d)); paint(); } };
+const showTip = p => { tip.style.left = p * 100 + '%'; tip.textContent = fmt(p * D(), true); };
+// во время перетаскивания двигаем только полоску; реальная перемотка — один раз, когда отпустил
+bar.onpointerdown = e => { drag = true; bar.classList.add('drag'); bar.setPointerCapture(e.pointerId); dragP = frac(e); showTip(dragP); paint(); };
+bar.onpointermove = e => { const p = frac(e); showTip(p); if (drag){ dragP = p; paint(); } };
+bar.onpointerup = () => { if (drag && dragP != null) { const p = dragP; dragP = null; seek(p); } drag = false; dragP = null; bar.classList.remove('drag'); };
+bar.onpointercancel = () => { drag = false; dragP = null; bar.classList.remove('drag'); paint(); };
 bar.addEventListener('wheel', e => { e.preventDefault(); nudge(e.deltaY > 0 ? -2 : 2); }, { passive: false });
 
 document.addEventListener('keydown', e => {
@@ -456,7 +494,7 @@ $('#menu').onclick = e => {
   if ('add' in b.dataset) return (menu === 'm' ? $('#fM') : $('#fV')).click();
   menu === 'm' ? loadTrack(+b.dataset.i, true) : loadVideo(+b.dataset.i);
 };
-document.addEventListener('click', e => { if (menu && !e.target.closest('#player')){ menu = null; renderMenu(); } });
+document.addEventListener('pointerdown', e => { if (menu && !e.target.closest('#player')){ menu = null; renderMenu(); } });
 
 function addFiles(input, list, load){
   const start = list.length;
@@ -602,7 +640,7 @@ if (canHover){
 } else {
   // телефон: тап по нику — рассекретить / спрятать, тап мимо — спрятать
   wrap.addEventListener('click', e => { e.stopPropagation(); hovered ? hide() : (hovered = true, reveal()); });
-  document.addEventListener('click', () => { if (hovered) hide(); });
+  document.addEventListener('pointerdown', e => { if (hovered && !e.target.closest('.nick')) hide(); });
 }
 </script>
 </body>
