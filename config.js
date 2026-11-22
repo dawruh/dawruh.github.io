@@ -68,5 +68,68 @@ window.SITE = {
       "enabled": true
     }
   ],
-  "defaultVideo": "videos/main.mp4"
+  "defaultVideo": "videos/main.mp4",
+  "about": "computer engineer from warsaw.\nnetwork security — breaking things to learn how to protect them.\nbuilding stuff at night. no signal. no noise.",
+  "projects": [
+    {
+      "code": "SPOOFLESS",
+      "title": "ARP spoofing detector",
+      "status": "declassified",
+      "year": "2026",
+      "desc": "Windows tool that watches the ARP table and catches gateway spoofing / man-in-the-middle in a local network. Practical part of my thesis.",
+      "stack": [
+        "windows",
+        "arp",
+        "network security"
+      ],
+      "url": ""
+    },
+    {
+      "code": "TG-BOT",
+      "title": "personal telegram bot",
+      "status": "classified",
+      "year": "2026",
+      "desc": "My own Telegram bot with Claude inside: battleship, OLX / OtoMoto listings parser, idea dump and an admin panel.",
+      "stack": [
+        "telegram",
+        "claude api"
+      ],
+      "url": ""
+    },
+    {
+      "code": "VOICECHANGER",
+      "title": "voice changer",
+      "status": "in progress",
+      "year": "2026",
+      "desc": "Custom real-time voice changer. Work in progress.",
+      "stack": [
+        "audio",
+        "dsp"
+      ],
+      "url": ""
+    },
+    {
+      "code": "DAWRUH.GITHUB.IO",
+      "title": "this site",
+      "status": "declassified",
+      "year": "2026",
+      "desc": "This business card: video background, player, beat-synced siren, hidden console, case files and a GitHub-powered admin panel.",
+      "stack": [
+        "html",
+        "css",
+        "js",
+        "github pages"
+      ],
+      "url": "https://github.com/dawruh/dawruh.github.io"
+    },
+    {
+      "code": "PROJECT-X",
+      "title": "???",
+      "status": "top secret",
+      "year": "",
+      "desc": "Nothing to see here. Move along.",
+      "stack": [],
+      "url": ""
+    }
+  ]
 };

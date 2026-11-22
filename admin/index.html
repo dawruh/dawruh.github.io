@@ -56,6 +56,9 @@ label.f small{display:block;color:var(--dim);font-size:10px;margin-top:4px;lette
 .item.off{opacity:.45}
 .links .item{grid-template-columns:1.1fr 2fr 120px 52px auto}
 .media .item{grid-template-columns:auto 1.4fr 1.2fr auto}
+.projs .item{grid-template-columns:1fr 1fr 150px 80px auto}
+.projs .item textarea{grid-column:1/-1;min-height:70px;font-size:12px}
+.projs .item .wide{grid-column:span 2}
 .media .file{font-size:10px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .media .file b{color:var(--fg);font-weight:500}
 .tagd{font-size:9px;letter-spacing:.2em;color:#000;background:var(--c3);padding:1px 6px;margin-left:6px}
@@ -74,6 +77,8 @@ textarea{min-height:420px;font-size:12px;line-height:1.5;resize:vertical}
   .links .item{grid-template-columns:1fr 1fr}
   .links .item .url{grid-column:1/-1;order:-1}
   .media .item{grid-template-columns:auto 1fr}
+  .projs .item{grid-template-columns:1fr 1fr}
+  .projs .item .wide{grid-column:1/-1}
   .media .item .ttl{grid-column:1/-1}
   .media .item .act{grid-column:1/-1}
 }
@@ -119,6 +124,7 @@ textarea{min-height:420px;font-size:12px;line-height:1.5;resize:vertical}
       <button data-p="texts" class="on">тексты</button>
       <button data-p="look">вид</button>
       <button data-p="links">кнопки</button>
+      <button data-p="projects">досье</button>
       <button data-p="music">музыка</button>
       <button data-p="videos">видео</button>
       <button data-p="json">json</button>
@@ -144,6 +150,9 @@ textarea{min-height:420px;font-size:12px;line-height:1.5;resize:vertical}
         <label class="f"><span>текст на кнопках без ссылки</span><input data-k="deniedText" placeholder="access denied"></label>
         <label class="f"><span>заголовок вкладки</span><input data-k="title"></label>
       </div></div>
+      <div class="card"><h2>// about.txt (консоль: about)</h2>
+        <label class="f"><span>текст</span><textarea data-k="about" style="min-height:120px"></textarea><small>скрытая консоль на сайте: клавиша ~ или 5 касаний по нику</small></label>
+      </div>
     </section>
 
     <!-- вид -->
@@ -168,6 +177,15 @@ textarea{min-height:420px;font-size:12px;line-height:1.5;resize:vertical}
         <p class="muted" style="margin-bottom:14px;font-size:11px">Пустая ссылка = кнопка без перехода: при наведении на ней красная анимация «access denied» (текст меняется во вкладке «тексты»).</p>
         <div class="list" id="linkList"></div>
         <button style="margin-top:14px" id="addLink">+ кнопка</button>
+      </div>
+    </section>
+
+    <!-- досье -->
+    <section class="pane projs" id="p-projects">
+      <div class="card"><h2>// досье (case files)</h2>
+        <p class="muted" style="margin-bottom:14px;font-size:11px">Статусы: <b>declassified</b> — открыто · <b>classified</b> — текст скрыт, раскрывается при наведении · <b>in progress</b> — в работе · <b>top secret</b> — никогда не раскрывается, ACCESS DENIED.</p>
+        <div class="list" id="projList"></div>
+        <button style="margin-top:14px" id="addProj">+ дело</button>
       </div>
     </section>
 
@@ -288,6 +306,7 @@ async function loadAll(){
   cfg = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
   cfg.colors = { ...DEF_COLORS, ...(cfg.colors || {}) };
   cfg.links = cfg.links || [];
+  cfg.projects = cfg.projects || [];
   for (const kind of ['music', 'videos']){
     const list = await listDir(kind);
     files[kind] = Object.fromEntries(list.map(x => [x.path, x]));
@@ -307,7 +326,7 @@ function renderAll(){
   $$('[data-c]').forEach(el => el.value = cfg.colors[el.dataset.c]);
   $('#darkV').textContent = (+cfg.dark || 0).toFixed(2);
   $('#volV').textContent = cfg.volume ?? 10;
-  renderLinks(); renderMedia('music'); renderMedia('videos'); renderJson();
+  renderLinks(); renderProjects(); renderMedia('music'); renderMedia('videos'); renderJson();
 }
 function renderJson(){ $('#json').value = JSON.stringify(cfg, null, 2); }
 
@@ -338,6 +357,40 @@ $('#linkList').addEventListener('click', e => {
   setDirty(true); renderLinks(); renderJson();
 });
 $('#addLink').onclick = () => { cfg.links.push({ label: 'new', url: '', icon: 'link', color: '#e9e9e9' }); setDirty(true); renderLinks(); renderJson(); };
+
+const PST = ['declassified','classified','in progress','top secret'];
+function renderProjects(){
+  $('#projList').innerHTML = cfg.projects.map((p, i) => `
+    <div class="item" data-i="${i}">
+      <input data-f="code" value="${H(p.code)}" placeholder="КОДОВОЕ ИМЯ">
+      <input data-f="title" value="${H(p.title)}" placeholder="название">
+      <select data-f="status">${PST.map(s => `<option ${s === p.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <input data-f="year" value="${H(p.year)}" placeholder="год">
+      <div class="row">
+        <button class="ico" data-a="up" ${i ? '' : 'disabled'}>↑</button>
+        <button class="ico" data-a="down" ${i < cfg.projects.length - 1 ? '' : 'disabled'}>↓</button>
+        <button class="ico danger" data-a="del">✕</button>
+      </div>
+      <textarea data-f="desc" placeholder="описание">${H(p.desc)}</textarea>
+      <input class="wide" data-f="stack" value="${H(Array.isArray(p.stack) ? p.stack.join(', ') : p.stack)}" placeholder="стек через запятую">
+      <input class="wide" data-f="url" value="${H(p.url)}" placeholder="ссылка (необязательно)">
+    </div>`).join('') || '<p class="muted">дел нет</p>';
+}
+$('#projList').addEventListener('input', e => {
+  const it = e.target.closest('.item'), f = e.target.dataset.f; if (!it || !f) return;
+  const p = cfg.projects[+it.dataset.i];
+  p[f] = f === 'stack' ? e.target.value.split(',').map(s => s.trim()).filter(Boolean) : e.target.value;
+  setDirty(true); renderJson();
+});
+$('#projList').addEventListener('click', e => {
+  const a = e.target.closest('button')?.dataset.a; if (!a) return;
+  const i = +e.target.closest('.item').dataset.i, L = cfg.projects;
+  if (a === 'up') [L[i-1], L[i]] = [L[i], L[i-1]];
+  if (a === 'down') [L[i+1], L[i]] = [L[i], L[i+1]];
+  if (a === 'del' && confirm(`Удалить дело «${L[i].code || L[i].title}»?`)) L.splice(i, 1);
+  setDirty(true); renderProjects(); renderJson();
+});
+$('#addProj').onclick = () => { cfg.projects.push({ code: 'NEW-CASE', title: '', status: 'classified', year: String(new Date().getFullYear()), desc: '', stack: [], url: '' }); setDirty(true); renderProjects(); renderJson(); };
 
 function renderMedia(kind){
   const list = cfg[kind], isV = kind === 'videos';
@@ -436,7 +489,7 @@ $$('[data-k]').forEach(el => el.addEventListener('input', () => {
 $$('[data-c]').forEach(el => el.addEventListener('input', () => { cfg.colors[el.dataset.c] = el.value; setDirty(true); renderJson(); }));
 $('#resetColors').onclick = () => { cfg.colors = { ...DEF_COLORS }; renderAll(); setDirty(true); };
 $('#applyJson').onclick = () => {
-  try { cfg = JSON.parse($('#json').value); cfg.colors = { ...DEF_COLORS, ...(cfg.colors || {}) }; cfg.links ||= []; cfg.music ||= []; cfg.videos ||= [];
+  try { cfg = JSON.parse($('#json').value); cfg.colors = { ...DEF_COLORS, ...(cfg.colors || {}) }; cfg.links ||= []; cfg.projects ||= []; cfg.music ||= []; cfg.videos ||= [];
         renderAll(); setDirty(true); status('json применён — не забудь сохранить', 'ok'); }
   catch (e){ status('ошибка в json: ' + e.message, 'err'); }
 };
