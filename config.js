@@ -87,7 +87,7 @@ window.SITE = {
     {
       "code": "TG-BOT",
       "title": "personal telegram bot",
-      "status": "classified",
+      "status": "declassified",
       "year": "2026",
       "desc": "My own Telegram bot with Claude inside: battleship, OLX / OtoMoto listings parser, idea dump and an admin panel.",
       "stack": [
