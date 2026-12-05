@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Шифровка для братана</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Onest:wght@400;600&display=swap">
+<style>
+/* VOICE: тихо, загадочно, по-пацански тепло
+   IDEA: тёмная комната, записка из нескольких листков, фонарик в руке
+   PICTURE: огромная шифровка, светящаяся сквозь темноту
+   COLOUR and TYPE: чёрный, бумажный свет, один красный акцент; Unbounded + Onest
+   LAYOUT: экраны-листки без прокрутки, листаются кнопками; палец двигает только свет */
+:root{color-scheme:dark;--bg:#0a0a0b;--paper:#f3efe6;--ink:#e9e4d8;--dim:#8d877b;--red:#ff4433;--line:#2a2824}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+h2{font:500 13px/1.2 Unbounded,sans-serif;color:var(--red);margin:0 0 12px;letter-spacing:.02em}
+p{margin:0 0 12px}
+b{color:var(--paper)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.pg{position:fixed;inset:0;z-index:1;display:grid;place-items:center;padding:calc(64px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.pg.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.pg.lit{z-index:3}
+.in{width:100%;max-width:600px}
+.cover{text-align:center}
+.code{font:800 clamp(30px,8.5vw,86px)/1.12 Unbounded,sans-serif;color:var(--paper);margin:0;text-wrap:balance;text-shadow:0 0 28px rgba(255,240,210,.25)}
+.code span{display:inline-block;margin:0 .18em}
+.hint{margin-top:28px;color:var(--dim);font-size:15px}
+.hint i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--paper);box-shadow:0 0 14px 4px rgba(255,240,210,.6);margin-right:10px;vertical-align:1px;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+</style>
+<section class="pg lit on cover" data-name="Шифровка">
+  <div class="in">
+    <h1 class="code"><span>ОТЧТА</span> <span>ЬЦНЖБ</span> <span>ФЛЛВЁ</span> <span>БАДЩГ</span> <span>ЦГ</span></h1>
+    <p class="hint"><i></i>Дальше будет темно. Свети курсором или пальцем,<br>а листай кнопками внизу.</p>
+  </div>
+</section>
+
+<style>
+.abc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}
+.abc div{border:1px solid var(--line);border-radius:8px;padding:5px 0 3px;text-align:center;font:600 17px/1.1 Onest}
+.abc small{display:block;font:400 12px/1.4 Onest;color:var(--dim)}
+</style>
+<section class="pg" data-name="Алфавит">
+  <div class="in">
+    <h2>Алфавит</h2>
+    <p>33 буквы по порядку и «_» в конце, это пробел. Счёт с нуля: номера от 0 до 33, всего 34 символа.</p>
+    <div class="abc" id="abc"></div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(4,48px);gap:5px;margin:14px 0 0}
+.grid div{height:36px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center}
+.grid .h{border-color:var(--red);color:var(--paper);font:800 16px Unbounded}
+.grid .x{border-style:dashed;opacity:.35}
+.order{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.order span{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:14px;white-space:nowrap}
+</style>
+<section class="pg" data-name="Шаг 1">
+  <div class="in">
+    <h2>Шаг 1. Собери таблицу</h2>
+    <p>Текст записан в 4 столбца под словом <b>ШИФР</b>, а прочитан по столбцам в алфавитном порядке их букв:</p>
+    <div class="order"><span>И — 6 букв</span><span>Р — 5</span><span>Ф — 5</span><span>Ш — 6</span></div>
+    <p>Разрежь шифровку на куски 6, 5, 5, 6 и впиши каждый сверху вниз в свой столбец. Потом читай по строкам слева направо.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<style>
+.f{font:600 clamp(17px,4.8vw,22px)/1.4 Unbounded,sans-serif;color:var(--paper);margin:14px 0}
+.ex{border-left:2px solid var(--red);padding:4px 0 4px 14px}
+</style>
+<section class="pg" data-name="Шаг 2">
+  <div class="in">
+    <h2>Шаг 2. Сдвинь буквы назад</h2>
+    <p>Под текстом из таблицы пиши ключ подряд: <b>ПОДАРОКПОДАРОК…</b> Позиции считай с нуля.</p>
+    <p class="f">буква − ключ − позиция²</p>
+    <p>Меньше нуля — прибавляй 34, пока не будет от 0 до 33. Номер переводи обратно в букву.</p>
+    <p class="ex">Первая: А(0) − П(16) − 0² = −16 → +34 = 18 = <b>С</b></p>
+  </div>
+</section>
+
+<style>
+.ans{user-select:text;-webkit-user-select:text;touch-action:manipulation}
+.ans form{display:flex;gap:8px;flex-wrap:wrap}
+.ans input{flex:1 1 200px;font:16px Onest;color:var(--paper);background:#141413;border:1px solid #3a3731;border-radius:12px;padding:0 16px;height:52px;outline:none}
+.ans input:focus-visible,.ans button:focus-visible{border-color:var(--paper);box-shadow:0 0 0 3px rgba(243,239,230,.2)}
+.ans form button{font:500 14px Unbounded;height:52px;padding:0 22px;border-radius:12px;border:1px solid var(--paper);background:var(--paper);color:#0a0a0b;cursor:pointer}
+.msg{min-height:24px;margin-top:12px;color:var(--dim);font-size:15px}
+</style>
+<section class="pg lit ans" data-name="Ответ">
+  <div class="in">
+    <h2>Ответ</h2>
+    <p>Расшифровал? Впиши, что получилось.</p>
+    <form id="f"><input id="guess" autocomplete="off" placeholder="твой ответ" aria-label="Ответ"><button>Проверить</button></form>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+#dark{position:fixed;inset:0;z-index:2;background:#000;pointer-events:none;transition:opacity 1.6s ease;
+  -webkit-mask-image:radial-gradient(circle var(--r,130px) at var(--x,50%) var(--y,-400px),transparent 0,transparent 45%,#000 100%);
+          mask-image:radial-gradient(circle var(--r,130px) at var(--x,50%) var(--y,-400px),transparent 0,transparent 45%,#000 100%)}
+body.won #dark{opacity:0}
+.strip{position:fixed;top:0;left:0;right:0;z-index:4;padding:calc(16px + env(safe-area-inset-top)) 20px 0;text-align:center;font:800 clamp(14px,4.2vw,18px)/1.2 Unbounded,sans-serif;color:var(--paper);opacity:.9;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.strip.off{opacity:0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(22px + env(safe-area-inset-bottom));touch-action:manipulation}
+.nav button{width:52px;height:52px;border-radius:50%;border:1px solid #3a3731;background:#111;color:var(--paper);font:500 20px Onest;cursor:pointer}
+.nav button:disabled{opacity:.25;cursor:default}
+.nav button:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.lbl{min-width:120px;text-align:center;font-size:14px;color:var(--dim)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#3a3731}
+.dots i.on{background:var(--paper)}
+.win{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .6s;
+  background:radial-gradient(ellipse 70% 55% at 50% 48%,rgba(255,68,51,.22),transparent 70%),radial-gradient(circle at 50% 50%,#1a1410,#0a0a0b 75%)}
+body.won .win{opacity:1;pointer-events:auto;touch-action:manipulation}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win .box{position:relative;z-index:1}
+.flash{position:fixed;inset:0;z-index:6;background:#fff8ec;opacity:0;pointer-events:none}
+body.won .flash{animation:flash 1.1s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:.9}100%{opacity:0}}
+.badge{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 Unbounded;color:var(--red);border:1px solid var(--red);border-radius:99px;padding:8px 14px;opacity:0;transform:translateY(8px)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+.win h3{font:800 clamp(34px,9vw,96px)/1.08 Unbounded,sans-serif;margin:22px 0 0;color:var(--paper);text-wrap:balance}
+.win h3 .w{display:inline-block;white-space:nowrap;margin:0 .14em}
+.win h3 .c{display:inline-block;color:#6b655b;transition:color .25s,text-shadow .6s}
+.win h3 .c.ok{color:var(--paper);animation:pop .5s cubic-bezier(.2,1.8,.4,1);text-shadow:0 0 30px rgba(255,220,170,.55)}
+.win h3.done .c{animation:wave 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*60ms)}
+@keyframes pop{0%{transform:scale(1.6) translateY(-6px)}100%{transform:none}}
+@keyframes wave{0%,100%{transform:none}25%{transform:translateY(-.08em)}}
+.sub{color:var(--dim);margin-top:24px;font-size:17px;opacity:0;transform:translateY(8px)}
+.sub b{color:var(--paper)}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px;opacity:0}
+.acts button{font:500 13px Unbounded;background:none;border:1px solid #3a3731;color:var(--ink);border-radius:99px;padding:13px 20px;cursor:pointer}
+.acts .main{background:var(--paper);color:#0a0a0b;border-color:var(--paper)}
+.show{transition:opacity .8s,transform .8s;opacity:1!important;transform:none!important}
+</style>
+<div id="dark"></div>
+<div class="strip off" id="strip">ОТЧТА ЬЦНЖБ ФЛЛВЁ БАДЩГ ЦГ</div>
+<nav class="nav">
+  <button id="prev" aria-label="Назад">←</button>
+  <div><div class="lbl" id="lbl">Шифровка</div><div class="dots" id="dots"></div></div>
+  <button id="next" aria-label="Дальше">→</button>
+</nav>
+<div class="flash"></div>
+<div class="win" role="dialog" aria-label="Поздравление">
+  <canvas id="fx"></canvas>
+  <div class="box">
+    <span class="badge" id="badge">Шифр взломан</span>
+    <h3 id="title" aria-label="С днём рождения, братан"></h3>
+    <p class="sub" id="sub">Ты расшифровал. <b>Красава.</b> Пусть этот год будет таким же — сложным на входе и кайфовым на выходе.</p>
+    <div class="acts" id="acts"><button class="main" id="back">К шифровке</button></div>
+  </div>
+</div>
+
+<script>
+{
+const A='АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ_';
+document.getElementById('abc').innerHTML=[...A].map((c,i)=>`<div>${c}<small>${i}</small></div>`).join('');
+let g=['Ш','И','Ф','Р'].map(h=>`<div class="h">${h}</div>`).join('');
+for(let r=0;r<6;r++)for(let c=0;c<4;c++)g+=`<div class="${r===5&&c>1?'x':''}"></div>`;
+document.getElementById('grid').innerHTML=g;
+
+const pages=[...document.querySelectorAll('.pg')];
+const dots=document.getElementById('dots'),lbl=document.getElementById('lbl'),strip=document.getElementById('strip');
+const prev=document.getElementById('prev'),next=document.getElementById('next');
+dots.innerHTML=pages.map(()=>'<i></i>').join('');
+let cur=0;
+const go=n=>{
+  cur=Math.max(0,Math.min(pages.length-1,n));
+  pages.forEach((p,i)=>p.classList.toggle('on',i===cur));
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+  lbl.textContent=pages[cur].dataset.name;
+  prev.disabled=cur===0;next.disabled=cur===pages.length-1;
+  strip.classList.toggle('off',cur===0);
+};
+prev.addEventListener('click',()=>go(cur-1));
+next.addEventListener('click',()=>go(cur+1));
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(cur-1);
+});
+go(0);
+
+const d=document.getElementById('dark');
+d.style.setProperty('--r',matchMedia('(pointer:coarse)').matches?'150px':'130px');
+const put=(x,y)=>{d.style.setProperty('--x',x+'px');d.style.setProperty('--y',y+'px')};
+addEventListener('pointermove',e=>put(e.clientX,e.clientY),{passive:true});
+addEventListener('pointerdown',e=>put(e.clientX,e.clientY),{passive:true});
+addEventListener('touchstart',e=>{const t=e.touches[0];put(t.clientX,t.clientY)},{passive:true});
+addEventListener('touchmove',e=>{
+  const t=e.touches[0];put(t.clientX,t.clientY);
+  if(e.cancelable&&e.target.tagName!=='INPUT')e.preventDefault();
+},{passive:false});
+document.addEventListener('mouseleave',()=>put(-999,-999));
+
+const H='1f8b5a0030a7e70485d835060ca7f0a14f30b103c78894bd8e7f1ff89d76eca0';
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-я]/g,'');
+const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const msg=document.getElementById('msg');
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=norm(document.getElementById('guess').value);
+  if(!v){msg.textContent='Сначала расшифруй.';return}
+  try{
+    if(await sha(v)===H){document.activeElement.blur();msg.textContent='';celebrate()}
+    else msg.textContent='Не то. Проверь шаг 1: куски по 6, 5, 5 и 6 букв.';
+  }catch(_){msg.textContent='Браузер не может проверить ответ. Открой страницу по https.'}
+});
+
+/* ---------- праздник ---------- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const title=document.getElementById('title'),badge=document.getElementById('badge'),sub=document.getElementById('sub'),acts=document.getElementById('acts');
+const TEXT='С днём рождения, братан';
+const R='АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
+let timers=[];
+const later=(f,t)=>timers.push(setTimeout(f,t));
+function buildTitle(){
+  let i=0;
+  title.className='';
+  title.innerHTML=TEXT.split(' ').map(w=>`<span class="w">${[...w].map(c=>`<span class="c" data-c="${c}" style="--i:${i++}">${c}</span>`).join('')}</span>`).join(' ');
+}
+function scramble(){
+  const cs=[...title.querySelectorAll('.c')];
+  if(calm){cs.forEach(c=>c.classList.add('ok'));title.classList.add('done');return 0}
+  cs.forEach((c,k)=>{
+    const lock=700+k*85;
+    const iv=setInterval(()=>{c.textContent=R[Math.random()*R.length|0]},55);
+    timers.push(iv);
+    later(()=>{clearInterval(iv);c.textContent=c.dataset.c;c.classList.add('ok');if(k%4===0)spark(c)},lock);
+  });
+  const end=700+cs.length*85;
+  later(()=>title.classList.add('done'),end+400);
+  return end;
+}
+function celebrate(){
+  timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];
+  [badge,sub,acts].forEach(x=>x.classList.remove('show'));
+  buildTitle();
+  document.body.classList.remove('won');void document.body.offsetWidth;
+  document.body.classList.add('won');
+  resize();
+  later(()=>badge.classList.add('show'),300);
+  const end=scramble();
+  later(()=>{burst(innerWidth*.5,innerHeight*.45,140);cannons()},end+100);
+  later(()=>sub.classList.add('show'),end+700);
+  later(()=>acts.classList.add('show'),end+1300);
+  if(!calm)for(let k=0;k<6;k++)later(firework,end+1400+k*650);
+  later(()=>{rain=true;if(!running){running=true;requestAnimationFrame(tick)}},end+600);
+}
+document.getElementById('back').addEventListener('click',()=>{document.body.classList.remove('won');rain=false;timers.forEach(t=>{clearTimeout(t);clearInterval(t)})});
+
+/* частицы: конфетти и салют */
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');
+const COL=['#f3efe6','#ff4433','#ffd166','#ff8a5c','#ffffff','#ff5e8a'];
+let parts=[],rain=false,dpr=1,running=false;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}
+addEventListener('resize',resize);
+function add(p){if(parts.length>900)return;parts.push(p);if(!running){running=true;requestAnimationFrame(tick)}}
+function confetti(x,y,vx,vy){add({t:'c',x,y,vx,vy,w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:COL[Math.random()*COL.length|0],life:1,decay:.0035+Math.random()*.003})}
+function burst(x,y,n){if(calm)return;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=4+Math.random()*9;confetti(x,y,Math.cos(a)*s,Math.sin(a)*s-3)}}
+function cannons(){if(calm)return;for(let i=0;i<70;i++){confetti(0,innerHeight,4+Math.random()*9,-(10+Math.random()*9));confetti(innerWidth,innerHeight,-(4+Math.random()*9),-(10+Math.random()*9))}}
+function firework(){
+  if(calm)return;
+  const x=innerWidth*(.15+Math.random()*.7),y=innerHeight*(.12+Math.random()*.35),c=COL[Math.random()*COL.length|0],n=70;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=2.5+Math.random()*3.5;add({t:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c,life:1,decay:.012+Math.random()*.01,px:x,py:y})}
+}
+function spark(el){
+  if(calm)return;
+  const b=el.getBoundingClientRect();
+  for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;add({t:'s',x:b.left+b.width/2,y:b.top+b.height/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:'#ffd166',life:1,decay:.03,px:b.left,py:b.top})}
+}
+function tick(){
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  if(rain&&!calm&&Math.random()<.35)confetti(Math.random()*innerWidth,-20,(Math.random()-.5)*1.5,1+Math.random()*2);
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);
+  for(const p of parts){
+    if(p.t==='c'){
+      p.vx*=.985;p.vy=p.vy*.985+.22;p.x+=p.vx+Math.sin(p.r)*.6;p.y+=p.vy;p.r+=p.vr;p.life-=p.decay;
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.life*2);
+      cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2*Math.abs(Math.cos(p.r*2)),p.w,p.h*Math.abs(Math.cos(p.r*2))+1);cx.restore();
+    }else{
+      p.px=p.x;p.py=p.y;p.vx*=.97;p.vy=p.vy*.97+.06;p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;
+      cx.globalAlpha=Math.max(0,p.life);cx.strokeStyle=p.c;cx.lineWidth=2.2;cx.shadowColor=p.c;cx.shadowBlur=10;
+      cx.beginPath();cx.moveTo(p.px,p.py);cx.lineTo(p.x,p.y);cx.stroke();cx.shadowBlur=0;
+    }
+  }
+  cx.globalAlpha=1;
+  if(parts.length||rain)requestAnimationFrame(tick);else running=false;
+}
+if(location.hash==='#test')setTimeout(celebrate,300);
+}
+</script>
+</body>
+</html>
